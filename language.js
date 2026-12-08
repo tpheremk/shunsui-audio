@@ -67,7 +67,7 @@ const preferenceKey = "shunsui-site-language";
 let language = "en";
 
 export function text(key) {
-  return messages[language][key];
+  return messages[language][key] ?? messages.en[key];
 }
 
 function chooseLanguage(next) {
@@ -76,11 +76,13 @@ function chooseLanguage(next) {
   selector.value = language;
 
   for (const element of document.querySelectorAll("[data-text]")) {
-    element.textContent = text(element.dataset.text);
+    const label = text(element.dataset.text);
+    if (label !== undefined) element.textContent = label;
   }
   for (const [attribute, key] of [["content", "content"], ["alt", "alt"], ["aria-label", "ariaLabel"]]) {
     for (const element of document.querySelectorAll("[data-" + attribute + "]")) {
-      element.setAttribute(attribute, text(element.dataset[key]));
+      const label = text(element.dataset[key]);
+      if (label !== undefined) element.setAttribute(attribute, label);
     }
   }
 
