@@ -166,7 +166,17 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .button-primary:active:not(:disabled, [aria-disabled="true"]) { box-shadow: none; transform: translateY(2px); }
 .button-primary:disabled, .button-primary[aria-disabled="true"] { cursor: progress; }
 .button-disabled { background: var(--paper-deep); color: var(--muted); cursor: not-allowed; }
-.hero-button { transform: rotate(-.65deg); }
+.hero-actions { display: flex; align-items: center; gap: .75rem; }
+.hero-button { min-width: 0; transform: rotate(-.65deg); }
+.github-button {
+  flex: 0 0 3rem;
+  padding: 0;
+  border-color: var(--rule-soft);
+  background-color: var(--panel-back);
+}
+.github-button:hover { background-color: var(--panel-front); transform: translateY(-2px); }
+.github-button:active { transform: translateY(2px); }
+.github-button img { width: 1.55rem; height: auto; }
 .preview {
   position: relative;
   display: grid;
