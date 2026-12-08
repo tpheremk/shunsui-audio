@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" data-content="description" content="Download Shunsui Audio, a VST3 that turns links into WAV files you can drop into your DAW.">
+  <title>Shunsui Audio</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png" sizes="64x64">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="download.js"></script>
+</head>
+<body>
+  <main>
+    <section class="hero" aria-labelledby="product">
+      <header class="masthead wrap">
+        <p class="maker" data-text="maker">by tpheremk</p>
+        <div class="masthead-actions">
+          <a class="header-link" href="#download" data-text="navDownload">Downloads</a>
+          <label class="language">
+            <span class="sr-only" data-text="language">Site language</span>
+            <select id="site-language" hidden>
+              <option value="en" lang="en">English</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="ru" lang="ru">Русский</option>
+            </select>
+          </label>
+        </div>
+      </header>
+      <div class="hero-grid wrap">
+        <div class="hero-copy">
+          <h1 id="product">Shunsui<br>Audio</h1>
+          <p data-text="tagline">Turn links into WAVs and drop them into your DAW</p>
+          <a class="button button-primary hero-button" href="#download" data-text="heroDownload">Download Shunsui Audio</a>
+        </div>
+        <div class="preview" data-kind="product">
+          <img class="plugin" id="plugin-preview" src="assets/plugin-en.webp" width="768" height="768" fetchpriority="high" data-alt="previewAlt"
+            alt="Shunsui Audio VST3 in night mode, with a link field and a cassette-shaped WAV export area">
+          <img class="cassette" src="assets/cassette.webp" width="500" height="310" alt="" aria-hidden="true">
+        </div>
+      </div>
+    </section>
+
+    <section class="sources" aria-labelledby="sources-title">
+      <div class="wrap sources-grid">
+        <h2 id="sources-title" data-text="supported">Supported links</h2>
+        <div>
+          <!-- Platform marks sourced from https://simpleicons.org/ -->
+          <ul class="source-list" role="list">
+            <li><img src="assets/source-youtube.png" alt="YouTube" title="YouTube" width="128" height="128"></li>
+            <li><img src="assets/source-soundcloud.png" alt="SoundCloud" title="SoundCloud" width="128" height="128"></li>
+            <li><img src="assets/source-tiktok.png" alt="TikTok" title="TikTok" width="128" height="128"></li>
+            <li><img src="assets/source-spotify.png" alt="Spotify" title="Spotify" width="128" height="128"></li>
+            <li><img src="assets/source-apple-music.png" alt="Apple Music" title="Apple Music" width="128" height="128"></li>
+          </ul>
+          <p class="source-note" data-text="matching">For Spotify and Apple Music tracks, Shunsui Audio looks for a matching version on YouTube.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="downloads" aria-labelledby="download-title">
+      <div class="wrap">
+        <h2 id="download-title" data-text="get">Get Shunsui Audio</h2>
+        <div class="platforms">
+          <article class="platform platform-windows" aria-labelledby="windows-title">
+            <div class="platform-heading">
+              <span class="os-icon windows-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <h3 id="windows-title">Windows</h3>
+            </div>
+            <p class="platform-info"><span data-text="windowsInfo">64-bit installer (.exe)</span><br>
+              <span class="platform-meta" data-text="version">Setup v1.0.0 / 34.6 MB</span></p>
+            <button type="button" class="button button-primary download-button" id="windows-download" disabled>Download for Windows</button>
+            <p class="sr-only" id="download-status" role="status"></p>
+            <noscript><p class="download-status">Enable JavaScript to download the installer.</p></noscript>
+          </article>
+          <article class="platform platform-mac" aria-labelledby="mac-title">
+            <div class="platform-heading">
+              <span class="os-icon mac-icon" aria-hidden="true"></span>
+              <h3 id="mac-title">macOS</h3>
+            </div>
+            <p class="platform-info" data-text="macInfo">Mac installer</p>
+            <button type="button" class="button button-disabled" disabled data-aria-label="macLabel"
+              aria-label="Download for macOS, coming soon" data-text="soon">Coming soon</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
