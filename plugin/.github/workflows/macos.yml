@@ -1,0 +1,50 @@
+name: Build macOS installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Fetch JUCE
+        run: git clone --depth 1 --branch 8.0.18-security https://github.com/juce-framework/JUCE.git .deps/JUCE
+      - name: Build and verify the universal installer
+        run: bash ./BuildMacSetup.sh
+      - name: Test a clean installation and start the audio tools
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/shunsui"
+          /usr/bin/ditto -x -k dist/Shunsui-Audio-Setup-*-macOS-universal.zip "$RUNNER_TEMP/shunsui"
+          "$RUNNER_TEMP/shunsui/Shunsui Audio Setup.app/Contents/MacOS/Shunsui Audio Setup" --install
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          root = Path.home() / "Library"
+          paths = json.loads((root / "Application Support/Shunsui Audio/tools.json").read_text())
+          tools = [([paths["node"], "--version"], "v24.23.0"),
+                   ([paths["ffmpeg"], "-version"], "ffmpeg version"),
+                   ([str(Path(paths["ffmpeg"]).with_name("ffprobe")), "-version"], "ffprobe version"),
+                   ([paths["ytDlp"], "--version"], "2026.12.06")]
+          for command, version in tools:
+              output = subprocess.check_output(command, text=True, timeout=30)
+              assert output.startswith(version), output
+          for name in ("Shunsui Audio", "Shunsui Audio FX"):
+              bundle = root / "Audio/Plug-Ins/VST3" / (name + ".vst3")
+              assert (bundle / "Contents/Resources/moduleinfo.json").is_file()
+              subprocess.run(["codesign", "--verify", "--strict", bundle], check=True)
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/Shunsui-Audio-Setup-*-macOS-universal.zip
+          if-no-files-found: error
+          archive: false

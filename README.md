@@ -25,9 +25,11 @@ If the plugin can't find a reliable YouTube match for a Spotify or Apple Music t
 
 ## Build from source
 
+The [plug-in source](plugin/) includes both VST3 variants, the audio backend, and the installer code. Build commands run from the `plugin/` directory.
+
 ### Windows
 
-Install Git, CMake 3.22 or later, and Visual Studio 2022 with the C++ tools and Windows SDK. Run these commands from the repository root.
+Install Git, CMake 3.22 or later, and Visual Studio 2022 with the C++ tools and Windows SDK.
 
 ```powershell
 git clone --depth 1 --branch 8.0.18-security https://github.com/juce-framework/JUCE.git .deps/JUCE
@@ -42,14 +44,14 @@ The installer is written to `dist/`. If you're installing from the VST3 archive,
 
 The macOS build targets macOS 14 or later and builds universal binaries for Apple Silicon and Intel. The native build and FL Studio validation are pending.
 
-On a Mac with Git, CMake 3.22 or later, and Xcode command-line tools, run these commands from the repository root.
+On a Mac with Git, CMake 3.22 or later, and Xcode command-line tools, run these commands from `plugin/`.
 
 ```bash
 git clone --depth 1 --branch 8.0.18-security https://github.com/juce-framework/JUCE.git .deps/JUCE
 bash ./BuildMacSetup.sh
 ```
 
-The script packages `dist/Shunsui-Audio-Setup-1.0.0-macOS-universal.zip`. You can also run the [macOS build workflow](.github/workflows/macos.yml) from GitHub Actions to build and test the installer on a Mac runner. The setup installs the plugins for the current user in `~/Library/Audio/Plug-Ins/VST3`.
+The script packages `dist/Shunsui-Audio-Setup-1.0.0-macOS-universal.zip`. The [macOS build workflow](plugin/.github/workflows/macos.yml) can also build and test the installer when `plugin/` is the root of a GitHub repository. The setup installs the plugins for the current user in `~/Library/Audio/Plug-Ins/VST3`.
 
 For distribution, set `SHUNSUI_MAC_SIGN_IDENTITY` to a Developer ID Application identity and `SHUNSUI_MAC_NOTARY_PROFILE` to a configured notarization profile before building. Local builds use ad hoc signing by default.
 
