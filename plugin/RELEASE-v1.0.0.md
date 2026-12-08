@@ -9,6 +9,8 @@ Install Shunsui Audio as a VST3 instrument in the FL Studio Channel Rack or as a
 
 After installation, open **Options → Manage plugins → Find installed plugins** in FL Studio.
 
+On macOS, the installer and both plug-ins passed automated checks on Apple Silicon and Intel. The plug-ins passed pluginval at strictness level 5. A test inside FL Studio on macOS is still pending.
+
 ## What’s included
 
 - Turn links from YouTube, SoundCloud and TikTok into 24-bit stereo WAV files. For Spotify and Apple Music tracks, Shunsui Audio looks for a matching version on YouTube.

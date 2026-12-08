@@ -162,10 +162,8 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
   color: var(--button-ink);
   box-shadow: .09rem .18rem 0 var(--button-shadow);
 }
-.button-primary:hover:not(:disabled, [aria-disabled="true"]) { background: var(--lavender-light); transform: translateY(-2px); }
-.button-primary:active:not(:disabled, [aria-disabled="true"]) { box-shadow: none; transform: translateY(2px); }
-.button-primary:disabled, .button-primary[aria-disabled="true"] { cursor: progress; }
-.button-disabled { background: var(--paper-deep); color: var(--muted); cursor: not-allowed; }
+.button-primary:hover { background: var(--lavender-light); transform: translateY(-2px); }
+.button-primary:active { box-shadow: none; transform: translateY(2px); }
 .hero-actions { display: flex; align-items: center; gap: .75rem; }
 .hero-button { min-width: 0; transform: rotate(-.65deg); }
 .github-button {
@@ -284,25 +282,12 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
   inset-block-end: -.25rem;
   border-radius: 100%;
 }
-.download-status { margin-top: .75rem; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .download-button {
-  position: relative;
   inline-size: min(100%, 16rem);
   block-size: 3rem;
   padding-inline: .75rem;
   font-size: clamp(1.05rem, 3.8vw, 1.3rem);
 }
-.download-button[data-state="preparing"]::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: .875rem;
-  width: .5rem;
-  height: .5rem;
-  border-radius: 50%;
-  background: currentColor;
-  animation: transfer-tick 1s steps(4, end) infinite alternate;
-}
-@keyframes transfer-tick { to { opacity: .38; } }
 
 @media (max-width: 51rem) {
   .hero-grid { min-height: 0; padding-block: 4.5rem; }
@@ -327,5 +312,5 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button, .language select { transition: none; }
-  .cassette, .download-button[data-state="preparing"]::before { animation: none; }
+  .cassette { animation: none; }
 }

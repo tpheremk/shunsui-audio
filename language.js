@@ -14,15 +14,10 @@ const messages = {
     windowsInfo: "64-bit installer (.exe)",
     version: "Setup v1.0.0 / 34.6 MB",
     windowsDownload: "Download for Windows",
-    macInfo: "Mac installer",
-    macLabel: "Download for macOS, coming soon",
-    soon: "Coming soon",
-    preparing: "Preparing your download…",
-    ready: "Your download is ready.",
-    preparingButton: "Preparing…",
-    readyButton: "Ready — download again",
-    errorButton: "Try again",
-    error: "The download could not start. Please try again.",
+    macInfo: "macOS 14+ · Apple Silicon and Intel",
+    macVersion: "Setup v1.0.0 / 61.4 MB",
+    macDownload: "Download for macOS",
+    downloadAgain: "Download again",
   },
   fr: {
     description: "Télécharge Shunsui Audio, un VST3 qui transforme tes liens en fichiers WAV à glisser dans ton DAW.",
@@ -39,15 +34,10 @@ const messages = {
     windowsInfo: "Installeur 64 bits (.exe)",
     version: "Version 1.0.0 / 34,6 Mo",
     windowsDownload: "Télécharger pour Windows",
-    macInfo: "Installeur Mac",
-    macLabel: "Téléchargement pour macOS, bientôt disponible",
-    soon: "Bientôt disponible",
-    preparing: "Préparation du téléchargement…",
-    ready: "Ton téléchargement est prêt.",
-    preparingButton: "Préparation…",
-    readyButton: "Prêt — retélécharger",
-    errorButton: "Réessayer",
-    error: "Le téléchargement n’a pas pu démarrer. Réessaie.",
+    macInfo: "macOS 14+ · Apple Silicon et Intel",
+    macVersion: "Version 1.0.0 / 61,4 Mo",
+    macDownload: "Télécharger pour macOS",
+    downloadAgain: "Télécharger à nouveau",
   },
   ru: {
     description: "Скачайте Shunsui Audio — плагин VST3 для экспорта аудио по ссылке в WAV и переноса файлов в DAW.",
@@ -64,15 +54,10 @@ const messages = {
     windowsInfo: "64-разрядный установщик (.exe)",
     version: "Версия 1.0.0 / 34,6 МБ",
     windowsDownload: "Скачать для Windows",
-    macInfo: "Установщик для Mac",
-    macLabel: "Загрузка для macOS, скоро",
-    soon: "Скоро",
-    preparing: "Подготовка загрузки…",
-    ready: "Файл готов к загрузке.",
-    preparingButton: "Подготовка…",
-    readyButton: "Готово — скачать ещё",
-    errorButton: "Повторить",
-    error: "Не удалось начать загрузку. Попробуйте ещё раз.",
+    macInfo: "macOS 14+ · Apple Silicon и Intel",
+    macVersion: "Версия 1.0.0 / 61,4 МБ",
+    macDownload: "Скачать для macOS",
+    downloadAgain: "Скачать ещё раз",
   },
 };
 
@@ -101,7 +86,6 @@ function chooseLanguage(next) {
 
   const preview = document.querySelector("#plugin-preview");
   if (preview.getAttribute("src") !== previewPaths[language]) preview.src = previewPaths[language];
-  document.dispatchEvent(new Event("shunsui-language-change"));
 }
 
 let preference;
