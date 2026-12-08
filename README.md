@@ -1,18 +1,16 @@
-<img src="art/cassette.png" alt="Shunsui Audio cassette" width="180" align="right">
+# ![Shunsui Audio](art/shunsui-audio-logo.png)
 
-# Shunsui Audio
+**Turn a link into a WAV you can drag straight into FL Studio.**
 
-**Turn a link into a WAV you can drag straight into your DAW.**
-
-A VST3 plugin by **tpheremk** for Windows x64. Open it as an instrument in the Channel Rack or as an effect in the Mixer. macOS support is planned.
+A VST3 plugin by **tpheremk**. Open it as an instrument in the Channel Rack or as an effect in the Mixer.
 
 ## Install and use
 
-1. Run `Shunsui-Audio-Setup-1.0.0-Windows-x64.exe`. It installs both VST3 variants and downloads any missing audio tools.
+1. On Windows x64, run `Shunsui-Audio-Setup-1.0.0-Windows-x64.exe`. For macOS, build the installer below, extract the ZIP, and open **Shunsui Audio Setup.app**. The installer copies both VST3 variants and downloads missing audio tools.
 2. In FL Studio, open **Options → Manage plugins → Find installed plugins**. Add **Shunsui Audio** to the Channel Rack or a Mixer slot.
 3. Paste a link, click **Download**, then drag the WAV card into the Playlist. Click **Key & BPM** to estimate the key and tempo locally.
 
-Exports are saved as **24-bit stereo WAV** files in `Documents\Shunsui Audio\WAV`. The interface is available in English, French, and Russian.
+Exports are saved as **24-bit stereo WAV** files in `Documents/Shunsui Audio/WAV`. The interface is available in English, French, and Russian.
 
 ## Supported links
 
@@ -27,7 +25,9 @@ If the plugin can't find a reliable YouTube match for a Spotify or Apple Music t
 
 ## Build from source
 
-On Windows x64, install Git, CMake 3.22 or later, and Visual Studio 2022 with the C++ tools and Windows SDK. Run these commands from the repository root to build both VST3 variants and package the installer.
+### Windows
+
+Install Git, CMake 3.22 or later, and Visual Studio 2022 with the C++ tools and Windows SDK. Run these commands from the repository root.
 
 ```powershell
 git clone --depth 1 --branch 8.0.18-security https://github.com/juce-framework/JUCE.git .deps/JUCE
@@ -37,6 +37,21 @@ cmake --build build --config Release --target ShunsuiAudio_VST3 ShunsuiAudioFX_V
 ```
 
 The installer is written to `dist/`. If you're installing from the VST3 archive, put Node.js 22 or later and FFmpeg on `PATH`, then run `Installer.ps1` from the extracted folder.
+
+### macOS
+
+The macOS build targets macOS 14 or later and builds universal binaries for Apple Silicon and Intel. The native build and FL Studio validation are pending.
+
+On a Mac with Git, CMake 3.22 or later, and Xcode command-line tools, run these commands from the repository root.
+
+```bash
+git clone --depth 1 --branch 8.0.18-security https://github.com/juce-framework/JUCE.git .deps/JUCE
+bash ./BuildMacSetup.sh
+```
+
+The script packages `dist/Shunsui-Audio-Setup-1.0.0-macOS-universal.zip`. You can also run the [macOS build workflow](.github/workflows/macos.yml) from GitHub Actions to build and test the installer on a Mac runner. The setup installs the plugins for the current user in `~/Library/Audio/Plug-Ins/VST3`.
+
+For distribution, set `SHUNSUI_MAC_SIGN_IDENTITY` to a Developer ID Application identity and `SHUNSUI_MAC_NOTARY_PROFILE` to a configured notarization profile before building. Local builds use ad hoc signing by default.
 
 ## Third-party components
 
