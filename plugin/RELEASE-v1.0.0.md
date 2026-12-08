@@ -5,7 +5,7 @@ Install Shunsui Audio as a VST3 instrument in the FL Studio Channel Rack or as a
 ## Downloads
 
 - **Windows 64-bit** · `Shunsui-Audio-Setup-1.0.0-Windows-x64.exe`. Run the installer and click **Install**.
-- **macOS 14+** · `Shunsui-Audio-Setup-1.0.0-macOS-universal.zip` for Apple Silicon and Intel. The native build is pending. When the ZIP is available, extract it and open **Shunsui Audio Setup.app**.
+- **macOS 14+** · `Shunsui-Audio-Setup-1.0.0-macOS-universal.zip` for Apple Silicon and Intel. Extract it and open **Shunsui Audio Setup.app**. The installer uses ad hoc signing and has not been notarized.
 
 After installation, open **Options → Manage plugins → Find installed plugins** in FL Studio.
 

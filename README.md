@@ -6,7 +6,7 @@ A VST3 plugin by **tpheremk**. Open it as an instrument in the Channel Rack or a
 
 ## Install and use
 
-1. On Windows x64, run `Shunsui-Audio-Setup-1.0.0-Windows-x64.exe`. For macOS, build the installer below, extract the ZIP, and open **Shunsui Audio Setup.app**. The installer copies both VST3 variants and downloads missing audio tools.
+1. On Windows x64, run `Shunsui-Audio-Setup-1.0.0-Windows-x64.exe`. On macOS, extract `Shunsui-Audio-Setup-1.0.0-macOS-universal.zip` and open **Shunsui Audio Setup.app**. The installer copies both VST3 variants and downloads missing audio tools.
 2. In FL Studio, open **Options → Manage plugins → Find installed plugins**. Add **Shunsui Audio** to the Channel Rack or a Mixer slot.
 3. Paste a link, click **Download**, then drag the WAV card into the Playlist. Click **Key & BPM** to estimate the key and tempo locally.
 
@@ -42,7 +42,7 @@ The installer is written to `dist/`. If you're installing from the VST3 archive,
 
 ### macOS
 
-The macOS build targets macOS 14 or later and builds universal binaries for Apple Silicon and Intel. The native build and FL Studio validation are pending.
+The macOS build targets macOS 14 or later and builds universal binaries for Apple Silicon and Intel. The build, clean install, and audio tool startup passed on a macOS runner. Loading the plug-ins in FL Studio on macOS still needs a manual test.
 
 On a Mac with Git, CMake 3.22 or later, and Xcode command-line tools, run these commands from `plugin/`.
 
