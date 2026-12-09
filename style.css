@@ -105,6 +105,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 }
 .masthead-actions { display: flex; align-items: center; gap: clamp(.5rem, 2.5vw, 1.5rem); }
 .maker { color: var(--muted); }
+.design-credit { font-size: .68em; }
 .header-link { padding-block: .75rem; text-decoration-color: var(--rule); text-underline-offset: .3em; }
 .header-link:hover { text-decoration-color: var(--lavender); }
 .language select {
