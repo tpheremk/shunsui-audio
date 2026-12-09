@@ -270,19 +270,8 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 }
 .platform-meta { color: var(--subtle); font-size: 1.2rem; }
 .platform .button { margin-top: auto; }
-.os-icon { width: 1.25rem; height: 1.25rem; color: var(--muted); flex: 0 0 auto; }
-.windows-icon { display: grid; grid-template-columns: 1fr 1fr; gap: .125rem; }
-.windows-icon i { border: 1.5px solid currentColor; border-radius: .0625rem; }
-.mac-icon { position: relative; border: 1.5px solid currentColor; border-radius: .25rem; height: .875rem; }
-.mac-icon::after {
-  position: absolute;
-  content: "";
-  width: 1.25rem;
-  border-bottom: 1.5px solid currentColor;
-  inset-inline-start: -.09rem;
-  inset-block-end: -.25rem;
-  border-radius: 100%;
-}
+.os-icon { width: 2rem; height: 2rem; flex: 0 0 auto; object-fit: contain; }
+.apple-icon { transform: scale(1.08); }
 .download-button {
   inline-size: min(100%, 16rem);
   block-size: 3rem;
