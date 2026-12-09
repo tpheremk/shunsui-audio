@@ -190,6 +190,7 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
   outline: 1px solid var(--rule-soft);
   box-shadow: 0 1.25rem 3.25rem var(--shadow-soft);
   transform: rotate(3deg);
+  animation: plugin-idle 8s steps(10, end) infinite alternate;
 }
 .cassette {
   position: absolute;
@@ -201,6 +202,31 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
   transform: rotate(-10deg);
   animation: tape-idle 9s steps(9, end) infinite alternate;
 }
+@keyframes plugin-idle {
+  0%, 20% { transform: translateY(0) rotate(3deg); }
+  75%, 100% { transform: translateY(-.35rem) rotate(2.2deg); }
+}
+@keyframes logo-idle {
+  0%, 24% { transform: translateY(0) rotate(0deg); }
+  70%, 100% { transform: translateY(-.22rem) rotate(2.5deg); }
+}
+@keyframes title-idle {
+  0%, 25% { transform: rotate(0deg); }
+  75%, 100% { transform: rotate(-.45deg); }
+}
+.hero h1 { transform-origin: left center; animation: title-idle 10s steps(8, end) infinite alternate; }
+.source-list li { animation: logo-idle 6s steps(7, end) infinite alternate; }
+.source-list li:nth-child(2) { animation-delay: -1.2s; }
+.source-list li:nth-child(3) { animation-delay: -2.4s; }
+.source-list li:nth-child(4) { animation-delay: -3.6s; }
+.source-list li:nth-child(5) { animation-delay: -4.8s; }
+.platform-heading .os-icon { animation: logo-idle 8s steps(8, end) infinite alternate; }
+.platform-mac .os-icon { animation-delay: -4s; }
+@keyframes apple-idle {
+  0%, 24% { transform: scale(1.08) translateY(0) rotate(0deg); }
+  70%, 100% { transform: scale(1.08) translateY(-.22rem) rotate(2.5deg); }
+}
+.platform-heading .apple-icon { animation-name: apple-idle; }
 @keyframes tape-idle {
   0%, 28% { transform: translateY(0) rotate(-10deg); }
   72%, 100% { transform: translateY(-.3rem) rotate(-8deg); }
@@ -302,5 +328,5 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button, .language select { transition: none; }
-  .cassette { animation: none; }
+  .cassette, .plugin, .hero h1, .source-list li, .platform-heading .os-icon { animation: none; }
 }
