@@ -1,4 +1,4 @@
-import { text } from "./language.js?v=1.0.0-2";
+import { text } from "./language.js?v=1.1.0";
 
 for (const link of document.querySelectorAll(".download-button")) {
   link.addEventListener("click", () => {
