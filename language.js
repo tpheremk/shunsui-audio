@@ -1,7 +1,7 @@
 const messages = {
   en: {
     description: "Download Shunsui Audio, a VST3 that turns links into WAV files you can drop into your DAW.",
-    maker: "by tpheremk",
+    maker: "by tpheremk (and a huge design inspo from tinyant)",
     navDownload: "Downloads",
     language: "Site language",
     tagline: "Turn links into WAVs and drop them into your DAW",
@@ -21,7 +21,7 @@ const messages = {
   },
   fr: {
     description: "Télécharge Shunsui Audio, un VST3 qui transforme tes liens en fichiers WAV à glisser dans ton DAW.",
-    maker: "par tpheremk",
+    maker: "par tpheremk (and a huge design inspo from tinyant)",
     navDownload: "Téléchargements",
     language: "Langue du site",
     tagline: "Transforme tes liens en WAV et glisse-les dans ton DAW",
@@ -41,7 +41,7 @@ const messages = {
   },
   ru: {
     description: "Скачайте Shunsui Audio — плагин VST3 для экспорта аудио по ссылке в WAV и переноса файлов в DAW.",
-    maker: "от tpheremk",
+    maker: "от tpheremk (and a huge design inspo from tinyant)",
     navDownload: "Загрузки",
     language: "Язык сайта",
     tagline: "Превращайте ссылки в WAV и перетаскивайте файлы в свою DAW",
