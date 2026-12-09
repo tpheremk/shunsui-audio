@@ -42,6 +42,9 @@ package_bundle() {
     for file in download.mjs analysis.mjs moduleinfo.json OFL.txt Neucha-OFL.txt; do
         test -s "$contents/Resources/$file"
     done
+    for file in "$root"/backend/BeatNet/*; do
+        test -s "$contents/Resources/BeatNet/${file##*/}"
+    done
     /usr/bin/codesign "${sign_args[@]}" "$output"
     /usr/bin/codesign --verify --strict "$output"
 }

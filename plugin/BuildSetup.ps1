@@ -71,6 +71,9 @@ try {
             foreach ($resource in @('moduleinfo.json', 'download.mjs', 'analysis.mjs', 'Gaegu-LICENSE.txt', 'Neucha-LICENSE.txt')) {
                 $files += "Contents/Resources/$resource"
             }
+            foreach ($resource in Get-ChildItem -LiteralPath (Join-Path $bundle 'Contents/Resources/BeatNet') -File) {
+                $files += "Contents/Resources/BeatNet/$($resource.Name)"
+            }
             foreach ($file in $files) {
                 $source = Join-Path $bundle $file
                 [void] [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(

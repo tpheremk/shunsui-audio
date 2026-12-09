@@ -63,6 +63,13 @@ StringArray expectedEntries()
         entries.add (bundle + "/Contents/x86_64-win/" + bundle);
         for (const auto* resource : { "moduleinfo.json", "download.mjs", "analysis.mjs", "Gaegu-LICENSE.txt", "Neucha-LICENSE.txt" })
             entries.add (bundle + "/Contents/Resources/" + resource);
+        for (const auto* resource : { "engine.mjs", "beatnet.onnx", "beatnet-data.json", "fft.cjs", "ort.wasm.min.mjs",
+                                     "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm", "NOTICE.txt",
+                                     "BeatNet-LICENSE.txt", "madmom-LICENSE.txt", "fft-LICENSE.txt",
+                                     "ONNXRuntime-LICENSE.txt", "ONNXRuntime-ThirdPartyNotices.txt", "audio.mjs",
+                                     "soxr-resampler.cjs", "soxr-utils.cjs", "soxr-wasm.cjs", "soxr_wasm.wasm",
+                                     "SoXR-LGPL.txt", "SoXR-WASM-LICENSE.txt", "soxr-source.tar.gz" })
+            entries.add (bundle + "/Contents/Resources/BeatNet/" + resource);
     }
     return entries;
 }

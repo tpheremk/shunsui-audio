@@ -1,4 +1,5 @@
 export const analysisRate = 11025;
+export const tempoVersion = 5;
 
 const keys = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const profiles = [
@@ -60,7 +61,7 @@ function centredUnit(values) {
     return centered.map(value => norm > 0 ? value / norm : 0);
 }
 
-function detectKey(signal) {
+export function detectKey(signal) {
     const size = 8192;
     const spectrum = spectrumPlan(size);
     const resolution = analysisRate / size;
@@ -124,7 +125,7 @@ function detectKey(signal) {
 }
 
 function detectTempo(signal) {
-    const size = 1024, hop = 256;
+    const size = 1024, hop = 128;
     const spectrum = spectrumPlan(size);
     const frames = Math.floor((signal.length - size) / hop) + 1;
     if (frames < 90) return null;
@@ -155,27 +156,44 @@ function detectTempo(signal) {
     if (bands.every(band => band.reduce((a, b) => a + b, 0) < 0.7)) return null;
 
     const rate = analysisRate / hop;
-    const minLag = Math.floor(60 * rate / 205);
-    const maxLag = Math.ceil(60 * rate / 49);
+    const minLag = Math.floor(60 * rate / 240);
+    const maxLag = Math.ceil(60 * rate / 45);
     const correlations = bands.map(band => {
-        const average = band.reduce((a, b) => a + b, 0) / frames;
-        const centred = band.map(value => value - average);
+        const segmentLength = Math.round(14 * rate);
+        const segments = [];
+        for (let start = 0; start < frames; start += segmentLength) {
+            const end = Math.min(start + segmentLength, frames);
+            if (end - start < 90) continue;
+            const segment = band.slice(start, end);
+            const average = segment.reduce((sum, value) => sum + value, 0) / segment.length;
+            if (average < 0.0001) continue;
+            segments.push(segment.map(value => value - average));
+        }
         return Float64Array.from({ length: 3 * maxLag + 3 }, (_, lag) => {
-            let product = 0, energyA = 0, energyB = 0;
-            for (let i = lag; i < frames; i++) {
-                const a = centred[i], b = centred[i - lag];
-                product += a * b;
-                energyA += a * a;
-                energyB += b * b;
+            let total = 0, count = 0;
+            for (const segment of segments) {
+                if (segment.length - lag < 40) continue;
+                let product = 0, energyA = 0, energyB = 0;
+                for (let i = lag; i < segment.length; i++) {
+                    const a = segment[i], b = segment[i - lag];
+                    product += a * b;
+                    energyA += a * a;
+                    energyB += b * b;
+                }
+                if (energyA > 0 && energyB > 0) {
+                    total += Math.max(0, product / Math.sqrt(energyA * energyB));
+                    count++;
+                }
             }
-            return energyA > 0 && energyB > 0 && frames - lag >= 40 ? Math.max(0, product / Math.sqrt(energyA * energyB)) : 0;
+            return count ? total / count : 0;
         });
     });
     const pulses = correlations[0].map((value, lag) => 0.63 * value + 0.37 * correlations[1][lag]);
-    function at(position) {
+    function at(position, curve = pulses) {
         const index = Math.round(position);
+        if (index < 1 || index + 1 >= curve.length) return 0;
         const distance = position - index;
-        const left = pulses[index - 1], mid = pulses[index], right = pulses[index + 1];
+        const left = curve[index - 1], mid = curve[index], right = curve[index + 1];
         return Math.max(0, mid + distance * (right - left) / 2 + distance ** 2 * (left - 2 * mid + right) / 2);
     }
     let bestScore = 0, bestPeriod = 0;
@@ -183,11 +201,42 @@ function detectTempo(signal) {
         if (pulses[lag] < pulses[lag - 1] || pulses[lag] <= pulses[lag + 1]) continue;
         const period = lag + peakOffset(pulses[lag - 1], pulses[lag], pulses[lag + 1]);
         const bpm = 60 * rate / period;
-        const prior = Math.exp(-0.29 * Math.log2(bpm / 117) ** 2);
-        const score = (at(period) + 0.40 * at(2 * period) + 0.15 * at(3 * period)) * prior;
-        if (score > bestScore) { bestScore = score; bestPeriod = period; }
+        const prior = Math.exp(-0.12 * Math.log2(bpm / 117) ** 2);
+        // A strong shorter period is evidence for individual beats rather than a repeating accent pattern.
+        const shorterPulse = Math.max(at(period / 2), at(period / 3));
+        const score = (at(period) + 0.34 * at(2 * period) + 0.18 * at(3 * period)
+            - 0.7 * shorterPulse) * prior;
+        if (score > bestScore) {
+            bestScore = score;
+            bestPeriod = period;
+        }
     }
-    return bestPeriod > 0 && at(bestPeriod) >= 0.13 ? Math.round(60 * rate / bestPeriod) : null;
+    if (!bestPeriod || at(bestPeriod) < 0.13) return null;
+
+    // A three-subdivision bass pattern can overpower a straight beat spaced two subdivisions apart.
+    // Compare the wider-band recurrence at even beat counts that do not coincide with that bass pattern.
+    const straightPeriod = bestPeriod * 2 / 3;
+    if (straightPeriod >= 60 * rate / 240) {
+        const broad = correlations[1];
+        const straight = Math.min(at(straightPeriod, broad), at(2 * straightPeriod, broad), at(4 * straightPeriod, broad));
+        if (straight >= Math.max(0.30, 0.72 * at(bestPeriod, broad)) && at(straightPeriod) >= 0.18)
+            bestPeriod = straightPeriod;
+    }
+
+    // Fit the period to the positions of several autocorrelation peaks.
+    let numerator = 0, denominator = 0;
+    for (let beat = 1; beat <= 3; beat++) {
+        const expected = Math.round(beat * bestPeriod);
+        let peak = expected;
+        for (let i = expected - 2; i <= expected + 2; i++)
+            if (pulses[i] > pulses[peak]) peak = i;
+        const weight = pulses[peak];
+        if (weight < 0.10 || peak + 1 >= pulses.length) continue;
+        const refined = peak + peakOffset(pulses[peak - 1], weight, pulses[peak + 1]);
+        numerator += weight * beat * refined;
+        denominator += weight * beat * beat;
+    }
+    return Math.round(60 * rate / (denominator ? numerator / denominator : bestPeriod));
 }
 
 export function analyzeAudio(pcm) {

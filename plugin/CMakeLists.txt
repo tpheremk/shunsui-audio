@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(ShunsuiAudio VERSION 0.4.1 LANGUAGES C CXX)
+project(ShunsuiAudio VERSION 1.1.0 LANGUAGES C CXX)
 
 if((NOT WIN32 AND NOT APPLE) OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "Shunsui Audio targets 64-bit Windows and macOS.")
@@ -40,8 +40,10 @@ function(add_shunsui_plugin target bundle_name code bundle is_synth category)
     if(APPLE)
         set(backend_resources
             backend/download.mjs backend/analysis.mjs art/OFL.txt art/Neucha-OFL.txt)
+        file(GLOB beatnet_resources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/backend/BeatNet/*")
         set_source_files_properties(${backend_resources} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
-        target_sources(${target}_VST3 PRIVATE ${backend_resources})
+        set_source_files_properties(${beatnet_resources} PROPERTIES MACOSX_PACKAGE_LOCATION Resources/BeatNet)
+        target_sources(${target}_VST3 PRIVATE ${backend_resources} ${beatnet_resources})
         return()
     endif()
 
@@ -53,6 +55,9 @@ function(add_shunsui_plugin target bundle_name code bundle is_synth category)
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/backend/analysis.mjs"
             "$<TARGET_FILE_DIR:${target}_VST3>/../Resources/analysis.mjs"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/backend/BeatNet"
+            "$<TARGET_FILE_DIR:${target}_VST3>/../Resources/BeatNet"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "${CMAKE_CURRENT_SOURCE_DIR}/art/OFL.txt"
             "$<TARGET_FILE_DIR:${target}_VST3>/../Resources/Gaegu-LICENSE.txt"
@@ -67,7 +72,7 @@ endfunction()
 add_shunsui_plugin(ShunsuiAudio "Shunsui Audio" Aul1 audio.audiolink.plugin TRUE Instrument)
 add_shunsui_plugin(ShunsuiAudioFX "Shunsui Audio FX" ShFx audio.shunsui.effect FALSE Fx)
 
-set(shunsui_setup_version 1.0.0)
+set(shunsui_setup_version 1.1.0)
 juce_add_gui_app(ShunsuiSetup
     VERSION "${shunsui_setup_version}"
     COMPANY_NAME "tpheremk"

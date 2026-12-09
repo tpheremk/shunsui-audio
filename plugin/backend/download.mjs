@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, constants, copyFileSync, existsSync, linkSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import { analysisRate, analyzeAudio } from './analysis.mjs';
+import { analysisRate, analyzeAudio, detectKey, tempoVersion } from './analysis.mjs';
 
 const [mode, input, work, outputDirectory, ytDlp, ffmpeg, cacheDirectory] = process.argv.slice(2);
 const state = {};
@@ -216,6 +216,19 @@ function run(executable, args, timeout, onLine = () => {}) {
     });
 }
 
+async function beatNetBpm(input) {
+    try {
+        const { estimateWavTempo } = await import('./BeatNet/engine.mjs');
+        const pcm = join(work, 'beatnet.wav');
+        await run(ffmpeg, ['-v', 'error', '-nostdin', '-protocol_whitelist', 'file,pipe', '-i', input, '-t', '240',
+            '-map', '0:a:0', '-vn', '-c:a', 'pcm_f32le', '-f', 'wav', pcm], 25000);
+        const bpm = await estimateWavTempo(readFileSync(pcm));
+        return bpm >= 45 && bpm <= 240 ? bpm : null;
+    } catch {
+        return null;
+    }
+}
+
 function normalize(value) {
     return String(value ?? '').normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '')
         .replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -367,11 +380,29 @@ async function main() {
         if (!existsSync(ffmpeg)) throw new AudioError('ffmpegMissing');
         update('analyzing', 'analyzing');
         const pcmPath = join(work, 'analysis.pcm');
-        await run(ffmpeg, ['-v', 'error', '-nostdin', '-protocol_whitelist', 'file,pipe', '-i', input, '-t', '240',
-            '-map', '0:a:0', '-vn', '-ac', '1', '-ar', String(analysisRate), '-f', 's16le', pcmPath], 25000);
+        const [, tempo] = await Promise.all([
+            run(ffmpeg, ['-v', 'error', '-nostdin', '-protocol_whitelist', 'file,pipe', '-i', input, '-t', '240',
+                '-map', '0:a:0', '-vn', '-ac', '1', '-ar', String(analysisRate), '-f', 's16le', pcmPath], 25000),
+            beatNetBpm(input),
+        ]);
         const bytes = readFileSync(pcmPath);
         const pcm = new Int16Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.length / 2));
-        update('analyzed', '', analyzeAudio(pcm));
+        const analysis = tempo === null ? analyzeAudio(pcm) : { key: detectKey(pcm), bpm: Math.round(tempo) };
+        if (cacheDirectory && dirname(resolve(input)) === resolve(outputDirectory)) {
+            const folder = join(cacheDirectory, 'Analysis');
+            const target = join(folder, basename(input) + '.json');
+            const temporary = target + '.' + basename(work) + '.tmp';
+            try {
+                mkdirSync(folder, { recursive: true });
+                writeFileSync(temporary, JSON.stringify({ ...analysis, tempoVersion, tempoEngine: tempo === null ? 'shunsui' : 'beatnet',
+                    bpmExact: tempo,
+                    size: statSync(input).size }), 'utf8');
+                renameSync(temporary, target);
+            } catch {
+                try { rmSync(temporary, { force: true }); } catch { /* The analysis result is still available. */ }
+            }
+        }
+        update('analyzed', '', analysis);
         return;
     }
     if (mode === 'file') {

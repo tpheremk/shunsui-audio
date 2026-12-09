@@ -1,0 +1,23 @@
+BeatNet model 2 by Mojtaba Heydari and collaborators
+https://github.com/mjhydri/BeatNet/tree/81cedd4beeb7235262db80969a0c9ce9a48a0ed4
+CC BY 4.0. The original PyTorch network was exported to ONNX for use offline.
+
+The filterbank and Markov transition tables were generated using madmom
+https://github.com/CPJKU/madmom/tree/27f032e8947204902c675e5e341a3faf5dc86dae
+The tables are computed from the BSD-licensed source and fixed parameters.
+No pretrained madmom model is included.
+
+ONNX Runtime Web 1.22.0 by Microsoft and collaborators
+https://github.com/microsoft/onnxruntime/tree/v1.22.0
+The bundled WASM runtime and JavaScript loader come from onnxruntime-web.
+
+FFT.js 4.0.4 by Fedor Indutny
+https://github.com/indutny/fft.js
+
+SoXR WebAssembly by Guillaume Besson, version 2.0.0
+https://github.com/geekuillaume/wasm-audio-resampler/tree/93a19fe
+Under the MIT license. The Node modules were renamed to .cjs and their import
+paths were adjusted. The SoXR library itself is LGPL-2.1-or-later.
+soxr-source.tar.gz includes the wrapper, build scripts and the patched SoXR
+source for the bundled WASM. The SoXR base commit is
+945b592b70470e29f917f4de89b4281fbbd540c0 with the upstream Emscripten patch applied.

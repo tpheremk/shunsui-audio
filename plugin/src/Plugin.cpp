@@ -2,6 +2,7 @@
 #include "Localization.h"
 #include "StickerArtwork.h"
 #include "Worker.h"
+#include "HistoryPanel.h"
 
 using namespace juce;
 
@@ -57,63 +58,7 @@ private:
     }
 };
 
-class StickerButton final : public TextButton, private Timer
-{
-public:
-    using TextButton::TextButton;
-    ~StickerButton() override { shutdown(); }
-
-    void shutdown()
-    {
-        stopping = true;
-        stopTimer();
-        onClick = nullptr;
-    }
-
-private:
-    void buttonStateChanged() override
-    {
-        TextButton::buttonStateChanged();
-        if (! stopping) startTimerHz (60);
-    }
-
-    void clicked() override
-    {
-        if (! stopping)
-        {
-            clickTime = Time::getMillisecondCounterHiRes();
-            startTimerHz (60);
-        }
-    }
-
-    void timerCallback() override
-    {
-        const auto target = isEnabled() && isOver() ? 1.0f : 0.0f;
-        hover += (target - hover) * 0.26f;
-        const auto progress = jlimit (0.0f, 1.0f, static_cast<float> ((Time::getMillisecondCounterHiRes() - clickTime) / 280.0));
-        spring = std::sin (progress * MathConstants<float>::twoPi) * (1.0f - progress);
-        if (progress >= 1.0f && std::abs (target - hover) < 0.004f)
-        {
-            hover = target;
-            stopTimer();
-        }
-        repaint();
-    }
-
-    void paintButton (Graphics& g, bool highlighted, bool down) override
-    {
-        Graphics::ScopedSaveState save (g);
-        const auto centre = getLocalBounds().toFloat().getCentre();
-        const auto scale = 1.0f + 0.018f * hover + 0.074f * spring - (down ? 0.045f : 0.0f);
-        g.addTransform (AffineTransform::scale (scale, scale, centre.x, centre.y)
-            .rotated (-0.018f * hover + 0.05f * spring, centre.x, centre.y).translated (0.0f, -0.8f * hover));
-        TextButton::paintButton (g, highlighted, down);
-    }
-
-    float hover = 0.0f, spring = 0.0f;
-    double clickTime = -500.0;
-    bool stopping = false;
-};
+using stickers::StickerButton;
 
 class LanguageMenu final : public Component
 {
@@ -343,11 +288,14 @@ public:
         url.onReturnKey = [this] { startUrl(); };
         url.onTextChange = [this] { processor.lastInput = url.getText(); refresh(); };
 
-        for (auto* component : std::initializer_list<Component*> { &settings, &dayTheme, &nightTheme, &paste, &start, &platform, &title, &artist,
+        for (auto* component : std::initializer_list<Component*> { &history, &settings, &dayTheme, &nightTheme, &paste, &start, &platform, &title, &artist,
                                                                       &card, &status, &analyze, &folder })
             addAndMakeVisible (*component);
 
         addChildComponent (languageMenu);
+        addChildComponent (historyPanel);
+        history.setComponentID ("history");
+        history.onClick = [this] { historyPanel.show(); };
         settings.setComponentID ("settings");
         analyze.setComponentID ("analyze");
         dayTheme.setComponentID ("sun");
@@ -401,7 +349,7 @@ public:
         stopTimer (workerTimer);
         stopTimer (idleTimer);
         stopTimer (themeTimer);
-        for (auto* button : { &settings, &dayTheme, &nightTheme, &paste, &start, &analyze, &folder })
+        for (auto* button : { &history, &settings, &dayTheme, &nightTheme, &paste, &start, &analyze, &folder })
             button->shutdown();
         card.stopAnimation();
         url.onReturnKey = nullptr;
@@ -457,6 +405,7 @@ public:
 
     void resized() override
     {
+        history.setBounds (259, 16, 49, 37);
         settings.setBounds (309, 16, 49, 37);
         dayTheme.setBounds (359, 16, 49, 37);
         nightTheme.setBounds (409, 16, 49, 37);
@@ -471,6 +420,7 @@ public:
         analyze.setBounds (24, 434, 176, 32);
         folder.setBounds (282, 434, 174, 32);
         languageMenu.setBounds (getLocalBounds());
+        historyPanel.setBounds (getLocalBounds());
     }
 
 private:
@@ -490,6 +440,9 @@ private:
         status.setFont (artwork.font (16.0f, true, look.cyrillic));
         settings.setButtonText (translated ("settings"));
         settings.setTooltip (translated ("settings"));
+        history.setButtonText (translated ("history"));
+        history.setTooltip (translated ("history"));
+        historyPanel.setLanguage (language);
         dayTheme.setButtonText (translated ("light"));
         dayTheme.setTooltip (translated ("light"));
         nightTheme.setButtonText (translated ("dark"));
@@ -529,6 +482,7 @@ private:
 
         paste.setColour (TextButton::buttonColourId, colours.tint);
         settings.setColour (TextButton::buttonColourId, colours.tint);
+        history.setColour (TextButton::buttonColourId, colours.tint);
         analyze.setColour (TextButton::buttonColourId, colours.paper);
         folder.setColour (TextButton::buttonColourId, colours.paper);
         start.setColour (TextButton::buttonColourId, colours.accent);
@@ -541,6 +495,7 @@ private:
         nightTheme.setToggleState (nightSelected, dontSendNotification);
         card.setNightMode (night);
         languageMenu.setNightMode (night);
+        historyPanel.setNight (night);
         repaint();
     }
 
@@ -571,8 +526,13 @@ private:
             if (! isVisible()) return;
             exposure = (exposure + 1) % 120;
             idlePhase = MathConstants<float>::twoPi * static_cast<float> (exposure) / 120.0f;
-            card.setIdlePhase (idlePhase);
-            repaint();
+            if (historyPanel.isVisible())
+                historyPanel.setIdlePhase (idlePhase);
+            else
+            {
+                card.setIdlePhase (idlePhase);
+                repaint();
+            }
             return;
         }
         if (timer == themeTimer)
@@ -630,17 +590,18 @@ private:
         if (info.key.isEmpty() && info.bpm <= 0) return translated ("noEstimate");
         const auto dash = String::fromUTF8 ("—");
         return translated ("keyLabel") + ": " + (info.key.isEmpty() ? dash : info.key)
-            + String::fromUTF8 ("    ·    BPM: ") + (info.bpm > 0 ? String (info.bpm) : dash);
+            + String::fromUTF8 ("    ·    BPM: ") + (info.bpm > 0 ? ui::bpmValues (language, info.bpm) : dash);
     }
 
     ShunsuiAudioProcessor& processor;
     stickers::Artwork artwork;
     stickers::Look look { artwork };
     TextEditor url;
-    StickerButton settings, dayTheme, nightTheme, paste, start, analyze, folder;
+    StickerButton history, settings, dayTheme, nightTheme, paste, start, analyze, folder;
     Label platform, title, artist, status;
     WavCard card { artwork };
     LanguageMenu languageMenu { artwork };
+    HistoryPanel historyPanel { artwork };
     ui::Language language = ui::Language::english;
     bool languageSaveFailed = false;
     bool nightSelected = false, closing = false;

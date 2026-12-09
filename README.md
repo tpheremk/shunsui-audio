@@ -8,9 +8,11 @@ A VST3 plugin by **tpheremk**. Open it as an instrument in the Channel Rack or a
 
 Get the installers from [GitHub Releases](https://github.com/tpheremk/shunsui-audio/releases/latest).
 
-1. On Windows x64, run `Shunsui-Audio-Setup-1.0.0-Windows-x64.exe`. On macOS, extract `Shunsui-Audio-Setup-1.0.0-macOS-universal.zip` and open **Shunsui Audio Setup.app**. The installer copies both VST3 variants and downloads missing audio tools.
+1. On Windows x64, run `Shunsui-Audio-Setup-1.1.0-Windows-x64.exe`. On macOS, extract `Shunsui-Audio-Setup-1.1.0-macOS-universal.zip` and open **Shunsui Audio Setup.app**. The installer copies both VST3 variants and downloads missing audio tools.
 2. In FL Studio, open **Options → Manage plugins → Find installed plugins**. Add **Shunsui Audio** to the Channel Rack or a Mixer slot.
 3. Paste a link, click **Download**, then drag the WAV card into the Playlist. Click **Key & BPM** to estimate the key and tempo locally.
+
+Shunsui Audio includes [BeatNet](https://github.com/mjhydri/BeatNet) for offline BPM analysis. Open **History** next to Settings to search and filter your saved WAVs, mark favorites, or drag an audio file into your DAW.
 
 Exports are saved as **24-bit stereo WAV** files in `Documents/Shunsui Audio/WAV`. The interface is available in English, French, and Russian.
 
@@ -53,7 +55,7 @@ git clone --depth 1 --branch 8.0.18-security https://github.com/juce-framework/J
 bash ./BuildMacSetup.sh
 ```
 
-The script packages `dist/Shunsui-Audio-Setup-1.0.0-macOS-universal.zip`. The [macOS build workflow](plugin/.github/workflows/macos.yml) can also build and test the installer when `plugin/` is the root of a GitHub repository. The setup installs the plugins for the current user in `~/Library/Audio/Plug-Ins/VST3`.
+The script packages `dist/Shunsui-Audio-Setup-1.1.0-macOS-universal.zip`. The [macOS build workflow](plugin/.github/workflows/macos.yml) can also build and test the installer when `plugin/` is the root of a GitHub repository. The setup installs the plugins for the current user in `~/Library/Audio/Plug-Ins/VST3`.
 
 For distribution, set `SHUNSUI_MAC_SIGN_IDENTITY` to a Developer ID Application identity and `SHUNSUI_MAC_NOTARY_PROFILE` to a configured notarization profile before building. Local builds use ad hoc signing by default.
 

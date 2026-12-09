@@ -28,6 +28,15 @@ constexpr struct Translation
     { "analyzeHelp", { "Estimate the key and tempo of the WAV", "Estimer la tonalité et le tempo du WAV", "Определить тональность и темп WAV" } },
     { "showWave", { "Show WAV", "Afficher le WAV", "Показать WAV" } },
     { "settings", { "Settings", "Réglages", "Настройки" } },
+    { "history", { "History", "Historique", "История" } },
+    { "historyClose", { "Close", "Fermer", "Закрыть" } },
+    { "historySearch", { "Search title or artist", "Rechercher un titre ou un artiste", "Поиск по названию или артисту" } },
+    { "allKeys", { "All keys", "Toutes les notes", "Все ноты" } },
+    { "favorites", { "Favorites", "Favoris", "Избранное" } },
+    { "addFavorite", { "Add to favorites", "Ajouter aux favoris", "Добавить в избранное" } },
+    { "removeFavorite", { "Remove from favorites", "Retirer des favoris", "Удалить из избранного" } },
+    { "historyEmpty", { "Your downloaded WAVs will appear here.", "Tes WAV téléchargés apparaîtront ici.", "Здесь появятся скачанные WAV-файлы." } },
+    { "historyNoMatches", { "No WAVs match these filters.", "Aucun WAV ne correspond aux filtres.", "По этим фильтрам ничего не найдено." } },
     { "language", { "Language", "Langue", "Язык" } },
     { "light", { "Light theme", "Thème clair", "Светлая тема" } },
     { "dark", { "Dark theme", "Thème nuit", "Тёмная тема" } },
@@ -102,5 +111,33 @@ String text (Language language, StringRef id)
     for (const auto& item : strings)
         if (id == StringRef (item.id)) return String::fromUTF8 (item.labels[static_cast<int> (language)]);
     return {};
+}
+
+namespace
+{
+double alternateBpm (int detected)
+{
+    if (detected >= 180) return detected / 2.0;
+    if (detected > 0 && detected < 90) return detected * 2.0;
+    return 0;
+}
+}
+
+String bpmValues (Language language, int detected)
+{
+    if (detected <= 0) return {};
+    auto label = String (detected);
+    const auto alternate = alternateBpm (detected);
+    if (alternate == 0) return label;
+
+    const auto whole = static_cast<int> (alternate);
+    label += " / " + String (whole);
+    if (alternate != whole) label += language == Language::english ? ".5" : ",5";
+    return label;
+}
+
+bool matchesBpm (int detected, double query)
+{
+    return query > 0 && (detected == query || alternateBpm (detected) == query);
 }
 }

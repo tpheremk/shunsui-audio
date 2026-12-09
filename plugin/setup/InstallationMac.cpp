@@ -143,6 +143,12 @@ bool verifyPayload()
         for (const auto* resource : { "download.mjs", "analysis.mjs", "moduleinfo.json" })
             if (! contents.getChildFile (String ("Resources/") + resource).existsAsFile())
                 return false;
+        const auto beatnet = contents.getChildFile ("Resources/BeatNet");
+        for (const auto* resource : { "engine.mjs", "beatnet.onnx", "beatnet-data.json", "fft.cjs", "ort.wasm.min.mjs",
+                                     "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm", "audio.mjs",
+                                     "soxr-resampler.cjs", "soxr-utils.cjs", "soxr-wasm.cjs", "soxr_wasm.wasm" })
+            if (! beatnet.getChildFile (resource).existsAsFile())
+                return false;
     }
     return true;
 }

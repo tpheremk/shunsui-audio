@@ -98,7 +98,12 @@ public:
         close.onClick = [this] { closeWindow(); };
         action.onClick = [this]
         {
-            if (! language || busy() || state.succeeded) return;
+            if (! language || busy()) return;
+            if (state.succeeded)
+            {
+                closeWindow();
+                return;
+            }
             started = true;
             if (worker.begin (*language))
             {
@@ -225,11 +230,12 @@ private:
     {
         const bool running = started && ! state.complete;
         for (auto* button : { &english, &french, &russian }) button->setVisible (! language);
-        action.setVisible (language.has_value() && ! state.succeeded);
+        action.setVisible (language.has_value());
         action.setEnabled (! running);
         close.setEnabled (! running);
         close.setTitle (tr ("Close", "Fermer", "Закрыть"));
-        action.setButtonText (state.complete ? tr ("Try again", "Réessayer", "Повторить")
+        action.setButtonText (state.succeeded ? tr ("Finish", "Terminer", "Готово")
+                              : state.complete ? tr ("Try again", "Réessayer", "Повторить")
                               : running ? tr ("Installing…", "Installation…", "Установка…")
                                         : tr ("Install", "Installer", "Установить"));
     }

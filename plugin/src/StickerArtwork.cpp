@@ -284,14 +284,9 @@ void Look::drawButtonBackground (Graphics& g, Button& button, const Colour& fill
     auto area = button.getLocalBounds().toFloat().reduced (3.0f, 3.4f);
     if (down) area.translate (0.0f, 1.0f);
     auto surface = fill;
-    if (hover && button.isEnabled()) surface = surface.interpolatedWith (colours.edge, 0.23f);
+    if ((hover || button.hasKeyboardFocus (false)) && button.isEnabled())
+        surface = surface.interpolatedWith (colours.edge, 0.23f);
     sticker (g, area, surface, colours, 3.5f);
-
-    if (button.hasKeyboardFocus (false))
-    {
-        g.setColour (colours.ink.withAlpha (0.72f));
-        g.strokePath (cutout (area.reduced (2.7f), 0.18f), PathStrokeType (1.1f));
-    }
 }
 
 void Look::drawButtonText (Graphics& g, TextButton& button, bool, bool down)
@@ -304,6 +299,19 @@ void Look::drawButtonText (Graphics& g, TextButton& button, bool, bool down)
         drawSettingsIcon (g, area, ink);
         return;
     }
+    if (icon == "history")
+    {
+        const auto centre = area.getCentre();
+        juce::Path outline;
+        outline.addCentredArc (centre.x, centre.y, 8.0f, 8.0f, 0.0f, -0.75f, 4.77f, true);
+        g.setColour (ink);
+        g.strokePath (outline, juce::PathStrokeType (1.55f, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+        g.drawLine (centre.x - 8.0f, centre.y, centre.x - 10.1f, centre.y - 3.3f, 1.55f);
+        g.drawLine (centre.x - 8.0f, centre.y, centre.x - 5.1f, centre.y - 3.0f, 1.55f);
+        g.drawLine (centre.x, centre.y - 4.8f, centre.x, centre.y, 1.55f);
+        g.drawLine (centre.x, centre.y, centre.x + 3.9f, centre.y + 2.4f, 1.55f);
+        return;
+    }
     if (icon == "sun" || icon == "moon")
     {
         drawThemeIcon (g, area, ink, icon == "moon");
@@ -311,6 +319,21 @@ void Look::drawButtonText (Graphics& g, TextButton& button, bool, bool down)
     }
 
     g.setColour (ink);
+    if (icon == "history-note")
+    {
+        const auto x = area.getRight() - 15.0f;
+        const auto y = area.getCentreY();
+        Path arrow;
+        arrow.startNewSubPath (x - 4.0f, y - 2.0f);
+        arrow.lineTo (x, y + 2.0f);
+        arrow.lineTo (x + 4.0f, y - 2.0f);
+        g.strokePath (arrow, PathStrokeType (1.6f, PathStrokeType::curved, PathStrokeType::rounded));
+        g.setFont (artwork.font (18.0f, true, cyrillic));
+        g.drawFittedText (button.getButtonText(), area.toNearestInt().withTrimmedLeft (10).withTrimmedRight (26),
+                          Justification::centredLeft, 1, 0.82f);
+        return;
+    }
+
     g.setFont (getTextButtonFont (button, button.getHeight()));
     g.drawFittedText (button.getButtonText(), area.toNearestInt().reduced (7, 0), Justification::centred, 1, 0.92f);
 }
